@@ -40,7 +40,7 @@ tools/
   images/              Python SVG drawings of every illustration (build.py renders shared/assets)
   data/                import_segeln.py, update_questions.py + explanations/*.json (data maintenance)
   l10n/                build_catalogs.py (iOS) and build_android_strings.py (Android)
-sbf-hosting/           Firebase Hosting site: privacy policy, support pages (EN/DE)
+sbf-hosting/           Firebase Hosting site: landing page, privacy policy, support pages (EN/DE)
 store/                 App Store and Google Play texts, graphics and screenshots
 generate_project.rb    Generates SBFTrainer.xcodeproj
 ```
@@ -99,6 +99,9 @@ The question data originally came from the ELWIS PDFs (see the sibling `sbf-exam
 questions are imported straight from the ELWIS page by `import_segeln.py`, keeping the German wording verbatim.
 
 ## Website
+
+The landing page (`/` in German, `/en` in English) is built from the question catalogue: change texts, the store ids
+and the domain in `tools/site/build.py`, then run `python3 tools/site/build.py`. Screenshots are in `site/img`.
 
 `sbf-hosting/site` is deployed with Firebase Hosting (`cd sbf-hosting && firebase deploy --only hosting`):
 `/privacy`, `/datenschutz`, `/support`, `/hilfe`. `sbf-hosting/templates/impressum.html` is an Impressum template

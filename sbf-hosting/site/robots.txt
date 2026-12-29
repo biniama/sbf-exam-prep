@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://sbf-exam-prep.web.app/sitemap.xml
+Sitemap: https://sbf-exam-prep.fidel-quest.workers.dev/sitemap.xml

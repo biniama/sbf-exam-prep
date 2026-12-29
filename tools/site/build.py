@@ -21,7 +21,7 @@ SITE = os.path.join(ROOT, "sbf-hosting", "site")
 # and school codes for that store are explained instead of linked.
 APP_STORE_ID = "6762590858"  # the number in https://apps.apple.com/app/id<number>
 PLAY_PACKAGE = "ai.biniam.sbfexamprep"  # the applicationId, once the listing is public
-BASE_URL = "https://sbf-exam-prep.web.app"  # the site's own domain, without a slash at the end
+BASE_URL = "https://sbf-exam-prep.fidel-quest.workers.dev"  # the site's own domain, without a slash at the end
 HAS_IMPRESSUM = os.path.exists(os.path.join(SITE, "impressum.html"))
 
 SAMPLES = ["shared_030", "binnen_200", "see_195", "shared_024", "see_104", "binnen_180", "see_284", "segeln_295"]

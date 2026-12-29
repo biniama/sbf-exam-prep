@@ -14,6 +14,8 @@ import random
 import shutil
 import sys
 
+import art
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = os.path.join(ROOT, "sbf-hosting", "site")
 
@@ -26,13 +28,33 @@ HAS_IMPRESSUM = os.path.exists(os.path.join(SITE, "impressum.html"))
 
 SAMPLES = ["shared_030", "binnen_200", "see_195", "shared_024", "see_104", "binnen_180", "see_284", "segeln_295"]
 
+# The boards on the blue band: catalogue pictures that are not among the sample questions.
+BOARDS = ["shared_022", "shared_019", "shared_017", "shared_021", "shared_026", "see_176"]
+SIGNALS = ["-", "....", ".-.."]  # see SoundSignalPlayer.swift: "." is a short blast, "-" a prolonged one
+REPEATS = [1, 3, 7, 14, 30]
+# For each exam: the parts with their number of questions and how many must be right.
+EXAMS = [
+    [("basic", 7, 5), ("binnen", 23, 18)],
+    [("basic", 4, 0), ("binnen", 14, 0), ("sail", 7, 0)],
+    [("basic", 7, 5), ("binnen", 23, 18), ("sail", 7, 5)],
+    [("basic", 7, 5), ("see", 23, 18)],
+]
+
 T = {
     "de": {
         "path": "/", "other_path": "/en", "other": "English", "other_lang": "en",
         "title": "Sportbootführerschein Theorie lernen: SBF Binnen & See App",
         "description": "Alle 513 amtlichen Fragen für den Sportbootführerschein Binnen (Motor und Segel) und See mit Erklärungen und Prüfungssimulation. Für iPhone, iPad und Android. Kostenlos testen, kein Abo.",
         "nav": [("#fragen", "Probefragen"), ("#pruefung", "Prüfung"), ("#preise", "Preise"), ("#code", "Schulcode")],
-        "h1": "Bereit für die Theorieprüfung zum Sportbootführerschein",
+        "h1": "Sportbootführerschein lernen, bis jede Tonne sitzt",
+        "marks": [
+            ("port", "Rote Tonne, Zylinder", "Sie bezeichnet die Backbordseite des Fahrwassers."),
+            ("special", "Gelbe Tonne, Kreuz", "Sie kennzeichnet besondere Gebiete und Stellen. Was genau gilt, steht in der Seekarte."),
+            ("middle", "Rot-weiß gestreift, roter Ball", "Sie kennzeichnet die Mitte von Schifffahrtswegen."),
+            ("north", "Schwarz über Gelb, beide Kegel nach oben", "Gefahrenstelle, Nordquadrant: nördlich passieren."),
+            ("starboard", "Grüne Tonne, Kegel", "Sie bezeichnet die Steuerbordseite des Fahrwassers."),
+        ],
+        "marks_h": "Tonnen im Fahrwasser: antippen für die Bedeutung",
         "lead": "Alle 513 amtlichen Fragen für Binnen und See, jede mit Erklärung. Du übst, was du noch nicht kannst, und gehst erst zur Prüfung, wenn die Simulation sitzt.",
         "free": "Kostenlos testen. Kein Abo, kein Konto, keine Werbung.",
         "ios": "Laden im App Store", "android": "Bei Google Play laden",
@@ -50,21 +72,33 @@ T = {
         "score_more": "Genau dafür ist die App da: Sie bringt dir die Fragen zurück, die noch nicht sitzen.",
         "image_alt": "Abbildung zur Frage",
         "noscript": "Zum Beantworten der Probefragen bitte JavaScript einschalten.",
-        "how_h": "So lernst du mit der App",
-        "how": [
-            ("Verstehen statt auswendig lernen", "Zu jeder Frage steht kurz, warum die richtige Antwort richtig ist. Die Antworten sind gemischt, damit du dir nicht die Position merkst."),
-            ("Wiederholen, was noch nicht sitzt", "Fragen kommen nach 1, 3, 7, 14 und 30 Tagen wieder. Eine falsche Antwort beginnt von vorn."),
-            ("Zeichen sehen, Signale hören", "Lichter, Tonnen, Tafeln und Flaggen sind klar gezeichnet und lassen sich vergrößern. Schallsignale spielst du ab."),
-            ("Kartenaufgaben üben", "Alle 15 amtlichen Navigationsaufgaben für den SBF See, Schritt für Schritt mit Rechnung erklärt."),
-        ],
+        "boards_h": "Am Ufer steht nicht dabei, was sie bedeuten",
+        "boards": ["Ankern verboten", "Sog und Wellenschlag vermeiden", "Überholverbot", "Halt vor Brücke, Sperrwerk oder Schleuse", "Ende der Gebots- oder Verbotsstrecke", "Höchstens 12 km/h"],
+        "boards_p": "In der App siehst du alle Tafeln, Lichter, Flaggen und Tonnen des Katalogs groß und klar gezeichnet.",
+        "signal_h": "Hör mal, was die Brücke sagt",
+        "signal_p": "Schallsignale lernst du mit den Ohren, nicht als Strichliste. In der App spielst du jedes ab, hier schon mal drei.",
+        "signals": [("Ein langer Ton", "Achtung. Zum Beispiel vor unübersichtlichen Stellen."),
+                    ("Vier kurze Töne", "Brücke, Sperrwerk oder Schleuse kann vorübergehend nicht geöffnet werden."),
+                    ("Kurz, lang, kurz, kurz", "Die Polizei fordert zum Anhalten auf.")],
+        "play": "Signal abspielen",
+        "why_h": "Verstehen, dann behalten",
+        "why_p": "Zu jeder Frage steht, warum die Antwort stimmt. Die Antworten sind gemischt, damit du dir nicht die Position merkst.",
+        "repeat_p": "Was du richtig hast, kommt nach 1, 3, 7, 14 und 30 Tagen wieder. Nach einer falschen Antwort geht es von vorn los.",
+        "day": "Tag {n}", "today": "Heute",
+        "chart_h": "Die Seekarte, Schritt für Schritt",
+        "chart_p": "Alle 15 amtlichen Navigationsaufgaben für den SBF See, mit Rechenweg. Aufgabe 1 ist kostenlos und beginnt so: Um 10:00 Uhr mit 8 Knoten von der Tonne TG19/Weser 2 zur Ansteuerungstonne ST.",
+        "chart_alt": "Skizze einer Seekarte mit Kurslinie von TG19/Weser 2 nach ST, rechtweisender Kurs 79 Grad",
+        "chart_steps": [("Kurs", "79°"), ("Distanz", "6,1 sm"), ("Fahrzeit", "46 min")],
+        "chart_note": "Skizze, nicht zur Navigation geeignet.",
         "exam_h": "Die Prüfung, wie sie wirklich abläuft",
         "exam_p": "Die Simulation nutzt die amtliche Zusammensetzung. Rückmeldung gibt es erst am Ende.",
-        "exam_head": ["Schein", "Fragen", "Bestanden mit", "Zeit"],
+        "exam_parts": {"basic": "Basis", "binnen": "Binnen", "see": "See", "sail": "Segeln"},
+        "exam_note": "Ein Kästchen ist eine Frage. Die gefüllten musst du mindestens richtig haben.",
         "exam": [
-            ("Binnen, Motor", "7 Basis + 23 Binnen", "5 von 7 und 18 von 23", "45 min"),
-            ("Binnen, Segel", "4 Basis + 14 Binnen + 7 Segeln", "20 von 25", "35 min"),
-            ("Binnen, Motor und Segel", "7 Basis + 23 Binnen + 7 Segeln", "5, 18 und 5", "60 min"),
-            ("See", "7 Basis + 23 See, dazu die Navigationsaufgabe", "5 von 7 und 18 von 23", "60 min"),
+            ("Binnen, Motor", "45 min", ""),
+            ("Binnen, Segel", "35 min", "20 von 25 richtig, egal aus welchem Teil"),
+            ("Binnen, Motor und Segel", "60 min", ""),
+            ("See", "60 min", "dazu eine Navigationsaufgabe"),
         ],
         "devices_h": "Auf dem Gerät, das du dabei hast",
         "devices": [
@@ -76,10 +110,10 @@ T = {
         "price_h": "Einmal zahlen, behalten",
         "price_p": "Gekauft wird in der App über den App Store oder Google Play. Preise für Deutschland; es gilt der Preis, den der Store anzeigt.",
         "prices": [
-            ("Kostenlos", "0 €", ["Alle 72 Basisfragen", "Auswahl aus jedem Thema", "Navigationsaufgabe 1", "Eine Prüfungssimulation je Schein"]),
-            ("SBF Binnen", "9,99 €", ["Alle 181 Binnenfragen", "Alle 47 Segelfragen", "Unbegrenzte Simulationen"]),
-            ("SBF Binnen + See", "14,99 €", ["Alles aus Binnen und See", "Alle 15 Navigationsaufgaben", "Günstiger als einzeln"]),
-            ("SBF See", "9,99 €", ["Alle 213 Seefragen", "Alle 15 Navigationsaufgaben", "Unbegrenzte Simulationen"]),
+            ("Kostenlos", "0 €", "Alle 72 Basisfragen, Fragen aus jedem Thema, Navigationsaufgabe 1 und eine Prüfungssimulation je Schein."),
+            ("SBF Binnen", "9,99 €", "Alle 181 Binnenfragen und 47 Segelfragen, Prüfungssimulationen ohne Limit."),
+            ("SBF See", "9,99 €", "Alle 213 Seefragen und 15 Navigationsaufgaben, Prüfungssimulationen ohne Limit."),
+            ("SBF Binnen + See", "14,99 €", "Alles zusammen, 4,99 € günstiger als einzeln."),
         ],
         "code_h": "Code von deiner Bootsschule?",
         "code_p": "Er schaltet die App frei, ohne dass du zahlst. Du brauchst den Code für das System, auf dem du lernst.",
@@ -98,7 +132,15 @@ T = {
         "title": "German boating licence theory: SBF Binnen & See app",
         "description": "All 513 official questions for the German boating licence (Sportbootführerschein Binnen and See), with English translations, explanations and an exam simulation. iPhone, iPad and Android. Free to try, no subscription.",
         "nav": [("#fragen", "Sample questions"), ("#pruefung", "The exam"), ("#preise", "Prices"), ("#code", "School code")],
-        "h1": "Get ready for the German boating licence theory exam",
+        "h1": "Learn for the German boating licence until every buoy makes sense",
+        "marks": [
+            ("port", "Red buoy, cylinder", "It marks the port side of the fairway."),
+            ("special", "Yellow buoy, cross", "It marks special areas and places. The chart says what applies there."),
+            ("middle", "Red and white stripes, red ball", "It marks the middle of a shipping route."),
+            ("north", "Black over yellow, both cones up", "Danger, north quadrant: pass to the north of it."),
+            ("starboard", "Green buoy, cone", "It marks the starboard side of the fairway."),
+        ],
+        "marks_h": "Buoys in the fairway: tap one for its meaning",
         "lead": "All 513 official questions for Binnen (inland) and See (sea), in German as in the exam, with English underneath. Every one comes with an explanation.",
         "free": "Free to try. No subscription, no account, no ads.",
         "ios": "Download on the App Store", "android": "Get it on Google Play",
@@ -116,21 +158,33 @@ T = {
         "score_more": "That is what the app is for: it brings back the questions you do not know yet.",
         "image_alt": "Picture for the question",
         "noscript": "Please turn on JavaScript to answer the sample questions.",
-        "how_h": "How you learn with the app",
-        "how": [
-            ("Understand, not memorise", "Each question says briefly why the right answer is right. Answers are shuffled, so you cannot learn their position."),
-            ("Repeat what has not stuck", "Questions return after 1, 3, 7, 14 and 30 days. A wrong answer starts the cycle again."),
-            ("See the signs, hear the signals", "Lights, buoys, boards and flags are drawn clearly and can be enlarged. Sound signals can be played."),
-            ("Practise the chart tasks", "All 15 official navigation tasks for SBF See, worked through step by step with the arithmetic."),
-        ],
+        "boards_h": "On the bank, nobody tells you what they mean",
+        "boards": ["No anchoring", "Avoid suction and wash", "No overtaking", "Stop before a bridge, barrier or lock", "End of a rule or ban", "12 km/h at most"],
+        "boards_p": "The app shows every board, light, flag and buoy of the catalogue, large and clearly drawn.",
+        "signal_h": "Listen to what the bridge is saying",
+        "signal_p": "You learn sound signals with your ears, not as a list of dashes. The app plays every one of them; here are three.",
+        "signals": [("One prolonged blast", "Attention. For example before a blind bend."),
+                    ("Four short blasts", "The bridge, barrier or lock cannot be opened for now."),
+                    ("Short, long, short, short", "The police are telling you to stop.")],
+        "play": "Play the signal",
+        "why_h": "Understand it, then keep it",
+        "why_p": "Each question says why the answer is right. The answers are shuffled, so you cannot learn their position.",
+        "repeat_p": "What you got right returns after 1, 3, 7, 14 and 30 days. A wrong answer starts the cycle again.",
+        "day": "Day {n}", "today": "Today",
+        "chart_h": "The sea chart, step by step",
+        "chart_p": "All 15 official navigation tasks for SBF See, with the working shown. Task 1 is free and begins like this: at 10:00, at 8 knots, from buoy TG19/Weser 2 to the landfall buoy ST.",
+        "chart_alt": "Sketch of a sea chart with the course line from TG19/Weser 2 to ST, true course 79 degrees",
+        "chart_steps": [("Course", "79°"), ("Distance", "6.1 nm"), ("Time", "46 min")],
+        "chart_note": "A sketch, not for navigation.",
         "exam_h": "The exam as it really runs",
         "exam_p": "The simulation uses the official composition. You get feedback only at the end.",
-        "exam_head": ["Licence", "Questions", "Pass mark", "Time"],
+        "exam_parts": {"basic": "Basic", "binnen": "Inland", "see": "Sea", "sail": "Sailing"},
+        "exam_note": "One box is one question. The filled ones are the least you need to get right.",
         "exam": [
-            ("Binnen, motor", "7 basic + 23 inland", "5 of 7 and 18 of 23", "45 min"),
-            ("Binnen, sail", "4 basic + 14 inland + 7 sailing", "20 of 25", "35 min"),
-            ("Binnen, motor and sail", "7 basic + 23 inland + 7 sailing", "5, 18 and 5", "60 min"),
-            ("See", "7 basic + 23 sea, plus the navigation task", "5 of 7 and 18 of 23", "60 min"),
+            ("Binnen, motor", "45 min", ""),
+            ("Binnen, sail", "35 min", "20 of 25 correct, from any part"),
+            ("Binnen, motor and sail", "60 min", ""),
+            ("See", "60 min", "plus one navigation task"),
         ],
         "devices_h": "On the device you have with you",
         "devices": [
@@ -142,10 +196,10 @@ T = {
         "price_h": "Pay once, keep it",
         "price_p": "You buy in the app, through the App Store or Google Play. Prices are for Germany; the price shown in the store applies.",
         "prices": [
-            ("Free", "€0", ["All 72 basic questions", "A sample of every topic", "Navigation task 1", "One exam simulation per licence"]),
-            ("SBF Binnen", "€9.99", ["All 181 inland questions", "All 47 sailing questions", "Unlimited simulations"]),
-            ("SBF Binnen + See", "€14.99", ["Everything for inland and sea", "All 15 navigation tasks", "Cheaper than buying both"]),
-            ("SBF See", "€9.99", ["All 213 sea questions", "All 15 navigation tasks", "Unlimited simulations"]),
+            ("Free", "€0", "All 72 basic questions, some from every topic, navigation task 1 and one exam simulation per licence."),
+            ("SBF Binnen", "€9.99", "All 181 inland and 47 sailing questions, unlimited exam simulations."),
+            ("SBF See", "€9.99", "All 213 sea questions and 15 navigation tasks, unlimited exam simulations."),
+            ("SBF Binnen + See", "€14.99", "Everything together, €4.99 less than buying both."),
         ],
         "code_h": "Got a code from your boat school?",
         "code_p": "It unlocks the app without payment. You need the code for the system you learn on.",
@@ -189,16 +243,16 @@ def store_button(kind, t):
     link = {"ios": APP_STORE_ID and f"https://apps.apple.com/app/id{APP_STORE_ID}",
             "android": PLAY_PACKAGE and f"https://play.google.com/store/apps/details?id={PLAY_PACKAGE}"}[kind]
     if link:
-        return f'<a class="btn gold" href="{link}">{e(t[kind])}</a>'
+        return f'<a class="btn" href="{link}">{e(t[kind])}</a>'
     return f'<span class="btn soon">{e(t[kind + "_soon"])}</span>'
 
 
 def code_form(t):
     buttons = []
     if APP_STORE_ID:
-        buttons.append(f'<button class="btn navy" data-url="https://apps.apple.com/redeem?ctx=offercodes&amp;id={APP_STORE_ID}&amp;code=">{e(t["code_ios"])}</button>')
+        buttons.append(f'<button class="btn" data-url="https://apps.apple.com/redeem?ctx=offercodes&amp;id={APP_STORE_ID}&amp;code=">{e(t["code_ios"])}</button>')
     if PLAY_PACKAGE:
-        buttons.append(f'<button class="btn navy" data-url="https://play.google.com/redeem?code=">{e(t["code_android"])}</button>')
+        buttons.append(f'<button class="btn" data-url="https://play.google.com/redeem?code=">{e(t["code_android"])}</button>')
     if not buttons:
         return f'<p class="note">{e(t["code_soon"])}</p>'
     return f'''<form id="redeem">
@@ -210,19 +264,40 @@ def code_form(t):
 <p class="note">{e(t["code_app"])}</p>'''
 
 
+def board(key, name):
+    return f'<li><img src="/img/{key}.png" alt="" loading="lazy"><span>{e(name)}</span></li>'
+
+
+def exam_row(row, parts, t):
+    name, time, note = row
+    boxes = []
+    for part, total, needed in parts:
+        # Sailing alone has one pass mark for all its questions together: 20 of 25.
+        pass_mark = f"{needed}/{total}" if needed else str(total)
+        cells = "".join(f'<i class="{"on" if i < needed else ""}"></i>' for i in range(total))
+        boxes.append(f'<div class="part {part}"><span class="boxes" aria-hidden="true">{cells}</span><span>{e(t["exam_parts"][part])} {pass_mark}</span></div>')
+    note = f'<p class="extra">{e(note)}</p>' if note else ""
+    return f'<li><h3>{e(name)}</h3><p class="time">{e(time)}</p><div class="parts">{"".join(boxes)}</div>{note}</li>'
+
+
 def page(lang):
     t = T[lang]
-    shot = lambda name: f'<img src="/img/{lang}-{name}.jpg" width="440" height="956" alt="{e(t["shot_" + name])}"'
+    shot = lambda name, extra="": f'<img src="/img/{lang}-{name}.jpg" width="440" height="956" alt="{e(t["shot_" + name])}" loading="lazy"{extra}>'
     footer = t["footer"] + ([("/impressum", "Impressum")] if HAS_IMPRESSUM else [])
     ui = {k: t[k] for k in ("of", "right", "wrong", "next", "finish", "again", "score", "score_good", "score_more", "image_alt")}
     data = json.dumps({"ui": ui, "questions": samples(lang)}, ensure_ascii=False).replace("</", "<\\/")
-    pairs = lambda items: "".join(f"<div><h3>{e(a)}</h3><p>{e(b)}</p></div>" for a, b in items)
+    marks = "".join(
+        f'<button type="button" class="mark {kind}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{e(name)}" data-name="{e(name)}" data-text="{e(text)}">{art.buoy(kind)}</button>'
+        for i, (kind, name, text) in enumerate(t["marks"]))
+    signals = "".join(
+        f'<li><button type="button" data-signal="{pattern}" aria-label="{e(t["play"])}: {e(name)}">{art.signal(pattern)}</button><h3>{e(name)}</h3><p>{e(text)}</p></li>'
+        for pattern, (name, text) in zip(SIGNALS, t["signals"]))
+    repeats = f'<li style="--day:0;--i:0"><span>{e(t["today"])}</span></li>' + "".join(
+        f'<li style="--day:{n};--i:{i}"><span>{e(t["day"].format(n=n))}</span></li>' for i, n in enumerate(REPEATS, 1))
     prices = "".join(
-        f'<div class="price{" best" if "+" in name else ""}"><h3>{e(name)}</h3><p class="sum">{e(price)}</p><ul>'
-        + "".join(f"<li>{e(x)}</li>" for x in points) + "</ul></div>" for name, price, points in t["prices"])
-    head, rows = t["exam_head"], t["exam"]
-    table = "<tr>" + "".join(f'<th scope="col">{e(h)}</th>' for h in head) + "</tr>" + "".join(
-        f'<tr><th scope="row">{e(r[0])}</th>' + "".join(f'<td data-label="{e(h)}">{e(c)}</td>' for h, c in zip(head[1:], r[1:])) + "</tr>" for r in rows)
+        f'<li><h3>{e(name)}</h3><p>{e(points)}</p><p class="sum">{e(price)}</p></li>'
+        for name, price, points in t["prices"])
+    devices = "".join(f"<div><h3>{e(a)}</h3><p>{e(b)}</p></div>" for a, b in t["devices"])
     return f'''<!DOCTYPE html>
 <!-- Built by tools/site/build.py: change the texts there. -->
 <html lang="{lang}">
@@ -239,61 +314,83 @@ def page(lang):
 <meta property="og:description" content="{e(t["description"])}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{BASE_URL}{t["path"]}">
-<meta property="og:image" content="{BASE_URL}/img/share.png">
+<meta property="og:image" content="{BASE_URL}/img/share-{lang}.png">
 <meta name="twitter:card" content="summary_large_image">
 {f'<meta name="apple-itunes-app" content="app-id={APP_STORE_ID}">' if APP_STORE_ID else ""}
 <link rel="icon" href="/img/icon.png">
+<link rel="preload" href="/fonts/D-DINCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/landing.css">
 </head>
 <body>
-<header class="top"><div class="wrap">
-<a class="brand" href="{t["path"]}"><img src="/img/icon.png" width="32" height="32" alt="">SBF Exam Prep</a>
+<div class="hero">
+<header class="wrap">
+<a class="brand" href="{t["path"]}">SBF Exam Prep</a>
 <nav>{"".join(f'<a href="{h}">{e(x)}</a>' for h, x in t["nav"])}</nav>
 <a class="lang" href="{t["other_path"]}" hreflang="{t["other_lang"]}" lang="{t["other_lang"]}">{t["other"]}</a>
-</div></header>
-<main>
-<section class="hero"><div class="wrap">
-<div>
+</header>
+<div class="wrap pitch">
 <h1>{e(t["h1"])}</h1>
 <p class="lead">{e(t["lead"])}</p>
 <div class="row">{store_button("ios", t)}{store_button("android", t)}</div>
-<p class="free">{e(t["free"])} <a href="#fragen">{e(t["try"])}</a></p>
+<p class="free">{e(t["free"])}</p>
 </div>
-<div class="phones">{shot("home")} fetchpriority="high">{shot("question")}></div>
-</div></section>
+{art.coast()}
+<section class="fairway" aria-label="{e(t["marks_h"])}">
+<div class="marks">{marks}</div>
+<div class="wrap legend" aria-live="polite"><p id="mark-name">{e(t["marks"][0][1])}</p><p id="mark-text">{e(t["marks"][0][2])}</p></div>
+</section>
+</div>
 
-<section id="fragen"><div class="wrap narrow">
+<main>
+<section id="fragen"><div class="wrap">
 <h2>{e(t["quiz_h"])}</h2>
-<p>{e(t["quiz_p"])}</p>
-<div id="quiz" class="quiz" aria-live="polite"><noscript>{e(t["noscript"])}</noscript></div>
+<p class="intro">{e(t["quiz_p"])}</p>
+<div id="quiz" class="quiz"><noscript>{e(t["noscript"])}</noscript></div>
 </div></section>
 
-<section class="tint"><div class="wrap">
-<h2>{e(t["how_h"])}</h2>
-<div class="pairs">{pairs(t["how"])}</div>
+<section class="boards"><div class="wrap">
+<h2>{e(t["boards_h"])}</h2>
+<ul>{"".join(board(k, n) for k, n in zip(BOARDS, t["boards"]))}</ul>
+<p>{e(t["boards_p"])}</p>
 </div></section>
 
-<section id="pruefung"><div class="wrap split">
-<div>
-<h2>{e(t["exam_h"])}</h2>
-<p>{e(t["exam_p"])}</p>
-<table>{table}</table>
+<section class="signals"><div class="wrap">
+<div><h2>{e(t["signal_h"])}</h2>
+<p>{e(t["signal_p"])}</p></div>
+<ul>{signals}</ul>
+</div></section>
+
+<section class="learn"><div class="wrap">
+<h2>{e(t["why_h"])}</h2>
+<div class="two"><p>{e(t["why_p"])}</p><p>{e(t["repeat_p"])}</p></div>
+<ol class="repeat">{repeats}</ol>
+<div class="task">
+<div><h2>{e(t["chart_h"])}</h2>
+<p>{e(t["chart_p"])}</p>
+<dl>{"".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in t["chart_steps"])}</dl></div>
+<figure>{art.chart(79, "TG19/Weser 2", "ST", e(t["chart_alt"]))}<figcaption>{e(t["chart_note"])}</figcaption></figure>
 </div>
-<div class="phones one">{shot("exam")} loading="lazy"></div>
 </div></section>
 
-<section class="tint"><div class="wrap">
-<h2>{e(t["devices_h"])}</h2>
-<div class="pairs">{pairs(t["devices"])}</div>
+<section class="water"><div class="wrap">
+<div><h2>{e(t["devices_h"])}</h2>
+<div class="devices">{devices}</div></div>
+<div class="shots">{shot("question")}{shot("home")}{shot("exam")}</div>
+</div></section>
+
+<section id="pruefung"><div class="wrap">
+<h2>{e(t["exam_h"])}</h2>
+<p class="intro">{e(t["exam_p"])} {e(t["exam_note"])}</p>
+<ul class="exams">{"".join(exam_row(row, parts, t) for row, parts in zip(t["exam"], EXAMS))}</ul>
 </div></section>
 
 <section id="preise"><div class="wrap">
 <h2>{e(t["price_h"])}</h2>
-<p>{e(t["price_p"])}</p>
-<div class="prices">{prices}</div>
+<ul class="prices">{prices}</ul>
+<p class="note">{e(t["price_p"])}</p>
 </div></section>
 
-<section id="code" class="tint"><div class="wrap split even">
+<section id="code"><div class="wrap">
 <div>
 <h2>{e(t["code_h"])}</h2>
 <p>{e(t["code_p"])}</p>
@@ -302,7 +399,7 @@ def page(lang):
 <div>
 <h2>{e(t["school_h"])}</h2>
 <p>{e(t["school_p"])}</p>
-<p><a class="btn line" href="{t["help"]}">{e(t["school_link"])}</a></p>
+<p><a class="btn" href="{t["help"]}">{e(t["school_link"])}</a></p>
 </div>
 </div></section>
 </main>
@@ -330,7 +427,7 @@ def main():
         stale = [n for n, text in outputs().items() if open(os.path.join(SITE, n), encoding="utf-8").read() != text]
         sys.exit(f"Out of date, run tools/site/build.py: {', '.join(stale)}" if stale else 0)
     os.makedirs(os.path.join(SITE, "img"), exist_ok=True)
-    for key in SAMPLES:
+    for key in SAMPLES + BOARDS:
         shutil.copy(os.path.join(ROOT, "shared", "assets", key.split("_")[0], f"{key}.png"), os.path.join(SITE, "img"))
     for name, text in outputs().items():
         with open(os.path.join(SITE, name), "w", encoding="utf-8") as f:

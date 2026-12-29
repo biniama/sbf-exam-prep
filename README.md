@@ -102,6 +102,9 @@ questions are imported straight from the ELWIS page by `import_segeln.py`, keepi
 
 The landing page (`/` in German, `/en` in English) is built from the question catalogue: change texts, the store ids
 and the domain in `tools/site/build.py`, then run `python3 tools/site/build.py`. Screenshots are in `site/img`.
+The drawings are in `tools/site/art.py`, the look in `site/landing.css` (landing page) and `site/pages.css` (help and
+privacy). The font D-DIN is served from the site itself, so no visitor data goes to a font service. After a change to
+the first screen, redraw the share pictures with `tools/site/share.js`.
 
 `sbf-hosting/site` is deployed to Cloudflare as static files (`cd sbf-hosting && ./deploy.sh`), with `/privacy`,
 `/datenschutz`, `/support` and `/hilfe`. The released apps and the store listings still link to the older copy on

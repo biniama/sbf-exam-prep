@@ -40,7 +40,7 @@ tools/
   images/              Python SVG drawings of every illustration (build.py renders shared/assets)
   data/                import_segeln.py, update_questions.py + explanations/*.json (data maintenance)
   l10n/                build_catalogs.py (iOS) and build_android_strings.py (Android)
-sbf-hosting/           Firebase Hosting site: privacy policy, support pages (EN/DE)
+sbf-hosting/           Firebase Hosting site: landing page, privacy policy, support pages (EN/DE)
 store/                 App Store and Google Play texts, graphics and screenshots
 generate_project.rb    Generates SBFTrainer.xcodeproj
 ```
@@ -100,8 +100,15 @@ questions are imported straight from the ELWIS page by `import_segeln.py`, keepi
 
 ## Website
 
-`sbf-hosting/site` is deployed with Firebase Hosting (`cd sbf-hosting && firebase deploy --only hosting`):
-`/privacy`, `/datenschutz`, `/support`, `/hilfe`. `sbf-hosting/templates/impressum.html` is an Impressum template
+The landing page (`/` in German, `/en` in English) is built from the question catalogue: change texts, the store ids
+and the domain in `tools/site/build.py`, then run `python3 tools/site/build.py`. Screenshots are in `site/img`.
+The drawings are in `tools/site/art.py`, the look in `site/landing.css` (landing page) and `site/pages.css` (help and
+privacy). The font D-DIN is served from the site itself, so no visitor data goes to a font service. After a change to
+the first screen, redraw the share pictures with `tools/site/share.js`.
+
+`sbf-hosting/site` is deployed to Cloudflare as static files (`cd sbf-hosting && ./deploy.sh`), with `/privacy`,
+`/datenschutz`, `/support` and `/hilfe`. The released apps and the store listings still link to the older copy on
+Firebase Hosting, https://sbf-exam-prep.web.app, so that site has to stay up. `sbf-hosting/templates/impressum.html` is an Impressum template
 that is not deployed until it has been filled in.
 
 ## Store

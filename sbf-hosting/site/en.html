@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://sbf-exam-prep.web.app/en">
 <meta property="og:image" content="https://sbf-exam-prep.web.app/img/share.png">
 <meta name="twitter:card" content="summary_large_image">
-
+<meta name="apple-itunes-app" content="app-id=6762590858">
 <link rel="icon" href="/img/icon.png">
 <link rel="stylesheet" href="/landing.css">
 </head>
@@ -31,7 +31,7 @@
 <div>
 <h1>Get ready for the German boating licence theory exam</h1>
 <p class="lead">All 513 official questions for Binnen (inland) and See (sea), in German as in the exam, with English underneath. Every one comes with an explanation.</p>
-<div class="row"><span class="btn soon">Coming soon to the App Store</span><span class="btn soon">Coming soon to Google Play</span></div>
+<div class="row"><a class="btn gold" href="https://apps.apple.com/app/id6762590858">Download on the App Store</a><a class="btn gold" href="https://play.google.com/store/apps/details?id=ai.biniam.sbfexamprep">Get it on Google Play</a></div>
 <p class="free">Free to try. No subscription, no account, no ads. <a href="#fragen">Try the sample questions</a></p>
 </div>
 <div class="phones"><img src="/img/en-home.jpg" width="440" height="956" alt="Home screen of the app with accuracy and reviews due" fetchpriority="high"><img src="/img/en-question.jpg" width="440" height="956" alt="A question on sailing manoeuvres with a drawing and English translation"></div>
@@ -72,7 +72,13 @@
 <div>
 <h2>Got a code from your boat school?</h2>
 <p>It unlocks the app without payment. You need the code for the system you learn on.</p>
-<p class="note">Install the app and open Settings, then “Redeem school code”.</p>
+<form id="redeem">
+<label for="school-code">Enter your school code to redeem it in the store</label>
+<input id="school-code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<div class="row"><button class="btn navy" data-url="https://apps.apple.com/redeem?ctx=offercodes&amp;id=6762590858&amp;code=">Redeem in the App Store</button><button class="btn navy" data-url="https://play.google.com/redeem?code=">Redeem on Google Play</button></div>
+<p id="code-error" role="alert" hidden>Please enter your code first.</p>
+</form>
+<p class="note">You can also do it in the app: Settings, then “Redeem school code”.</p>
 </div>
 <div>
 <h2>Do you run a boat school?</h2>

@@ -1,0 +1,12 @@
+// The website on Cloudflare: static files only, no script. Deploy: cd sbf-hosting && ./deploy.sh
+{
+  "name": "sbf-exam-prep",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "site",
+    // /en serves en.html, and /en.html redirects to /en
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

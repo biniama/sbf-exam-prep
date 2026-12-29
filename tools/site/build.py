@@ -17,10 +17,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = os.path.join(ROOT, "sbf-hosting", "site")
 
-# ---- Fill in once each app is public. While a value is empty its button reads "coming soon"
+# ---- The public store listings. While a value is empty its button reads "coming soon"
 # and school codes for that store are explained instead of linked.
-APP_STORE_ID = ""  # the number in https://apps.apple.com/app/id<number>
-PLAY_PACKAGE = ""  # the applicationId, once the listing is public
+APP_STORE_ID = "6762590858"  # the number in https://apps.apple.com/app/id<number>
+PLAY_PACKAGE = "ai.biniam.sbfexamprep"  # the applicationId, once the listing is public
 BASE_URL = "https://sbf-exam-prep.web.app"  # the site's own domain, without a slash at the end
 HAS_IMPRESSUM = os.path.exists(os.path.join(SITE, "impressum.html"))
 
